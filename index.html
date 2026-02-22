@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词记忆 - Word Master</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1f22;
+            color: #b5bac1;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background-color: #2b2d31;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #1f2023;
+        }
+
+        .sidebar-header {
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #f2f3f5;
+            border-bottom: 1px solid #1f2023;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header .logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #5865f2, #eb459e);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .nav-list {
+            flex: 1;
+            padding: 8px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            padding: 10px 12px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.15s;
+            color: #949ba4;
+        }
+
+        .nav-item:hover {
+            background-color: #35373c;
+            color: #dbdee1;
+        }
+
+        .nav-item.active {
+            background-color: #404249;
+            color: #f2f3f5;
+        }
+
+        .nav-item .icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #313338;
+        }
+
+        .content-header {
+            padding: 12px 16px;
+            background-color: #313338;
+            border-bottom: 1px solid #1f2023;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .content-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f2f3f5;
+        }
+
+        .content-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background-color: #5865f2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #4752c4;
+        }
+
+        .btn-secondary {
+            background-color: #4e5058;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #6d6f78;
+        }
+
+        .btn-danger {
+            background-color: #ed4245;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c93b3e;
+        }
+
+        .card {
+            background-color: #2b2d31;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f2f3f5;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #b5bac1;
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: #1e1f22;
+            border: 1px solid #1e1f22;
+            border-radius: 4px;
+            color: #dbdee1;
+            font-size: 14px;
+            transition: border-color 0.15s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #5865f2;
+        }
+
+        .wordbook-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .wordbook-item {
+            background-color: #383a40;
+            border-radius: 6px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.15s;
+        }
+
+        .wordbook-item:hover {
+            background-color: #404249;
+        }
+
+        .wordbook-info {
+            flex: 1;
+        }
+
+        .wordbook-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f2f3f5;
+            margin-bottom: 4px;
+        }
+
+        .wordbook-count {
+            font-size: 14px;
+            color: #949ba4;
+        }
+
+        .wordbook-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .word-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .word-item {
+            background-color: #383a40;
+            border-radius: 6px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .word-english {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f2f3f5;
+        }
+
+        .word-chinese {
+            font-size: 14px;
+            color: #949ba4;
+        }
+
+        .memory-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .word-card {
+            background: rgba(43, 45, 49, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 100px 70px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transform: perspective(1000px) rotateX(2deg);
+            transition: all 0.3s ease;
+        }
+
+        .word-card:hover {
+            transform: perspective(1000px) rotateX(0deg) translateY(-5px);
+            box-shadow: 
+                0 12px 40px rgba(88, 101, 242, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .word-card .english {
+            font-size: 72px;
+            font-weight: 700;
+            color: #f2f3f5;
+            margin-bottom: 24px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            letter-spacing: 2px;
+            word-wrap: break-word;
+            max-width: 100%;
+            line-height: 1.2;
+            white-space: normal;
+        }
+
+        @media (max-width: 768px) {
+            .word-card .english {
+                font-size: 48px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .word-card .english {
+                font-size: 36px;
+            }
+        }
+
+        .word-card .hint {
+            font-size: 14px;
+            color: #949ba4;
+        }
+
+        .memory-actions {
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+        }
+
+        .memory-input {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: #1e1f22;
+            border: 1px solid #1e1f22;
+            border-radius: 8px;
+            color: #dbdee1;
+            font-size: 16px;
+        }
+
+        .memory-input:focus {
+            outline: none;
+            border-color: #5865f2;
+        }
+
+        .memory-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .memory-buttons .btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        .feedback {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background-color: rgba(35, 165, 89, 0.2);
+            color: #23a559;
+        }
+
+        .feedback.incorrect {
+            background-color: rgba(237, 66, 69, 0.2);
+            color: #ed4245;
+        }
+
+        .feedback .correct-answer {
+            margin-top: 8px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .wordbook-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .wordbook-card {
+            background-color: #2b2d31;
+            border-radius: 8px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 2px solid transparent;
+        }
+
+        .wordbook-card:hover {
+            background-color: #35373c;
+            border-color: #5865f2;
+        }
+
+        .wordbook-card .name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f2f3f5;
+            margin-bottom: 8px;
+        }
+
+        .wordbook-card .count {
+            font-size: 14px;
+            color: #949ba4;
+        }
+
+        .progress-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+
+        .progress-dot {
+            flex: 1;
+            height: 4px;
+            background-color: #4e5058;
+            border-radius: 2px;
+        }
+
+        .progress-dot.completed {
+            background-color: #5865f2;
+        }
+
+        .progress-dot.current {
+            background-color: #eb459e;
+        }
+
+        .file-upload {
+            border: 2px dashed #4e5058;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .file-upload:hover {
+            border-color: #5865f2;
+            background-color: rgba(88, 101, 242, 0.1);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background-color: #313338;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #1f2023;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f2f3f5;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            background: none;
+            border: none;
+            color: #b5bac1;
+            cursor: pointer;
+            font-size: 20px;
+            border-radius: 4px;
+            transition: background-color 0.15s;
+        }
+
+        .modal-close:hover {
+            background-color: #4e5058;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #1f2023;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #949ba4;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">📚</div>
+                <span>Word Master</span>
+            </div>
+            <nav class="nav-list">
+                <div class="nav-item active" data-view="wordbooks" onclick="switchView('wordbooks')">
+                    <div class="icon">📖</div>
+                    <span>单词本管理</span>
+                </div>
+                <div class="nav-item" data-view="memory" onclick="switchView('memory')">
+                    <div class="icon">🧠</div>
+                    <span>单词记忆</span>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-header">
+                <h2 id="page-title">单词本管理</h2>
+            </div>
+
+            <div class="content-body">
+                <div id="wordbooks-view">
+                    <div class="card">
+                        <div class="card-title">创建单词本</div>
+                        <div style="display: flex; gap: 12px;">
+                            <input type="text" id="new-wordbook-name" class="form-input" placeholder="输入单词本名称" style="flex: 1;">
+                            <button class="btn btn-primary" onclick="createWordbook()">创建</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">我的单词本</div>
+                        <div id="wordbook-list" class="wordbook-list"></div>
+                    </div>
+                </div>
+
+                <div id="wordbook-detail-view" class="hidden">
+                    <div style="margin-bottom: 20px;">
+                        <button class="btn btn-secondary" onclick="backToWordbooks()">← 返回单词本列表</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" id="current-wordbook-title"></div>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="showAddWordModal()">添加单词</button>
+                            <button class="btn btn-secondary" onclick="showImportModal()">批量导入</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">单词列表</div>
+                        <div id="word-list" class="word-list"></div>
+                    </div>
+                </div>
+
+                <div id="memory-view" class="hidden">
+                    <div id="memory-selector">
+                        <div class="card">
+                            <div class="card-title">选择单词本</div>
+                            <div id="memory-wordbook-list" class="wordbook-selector"></div>
+                        </div>
+                    </div>
+                    <div id="memory-game" class="hidden">
+                        <div class="memory-container">
+                            <div class="progress-bar" id="progress-bar"></div>
+                            <div class="word-card">
+                                <div class="english" id="current-english"></div>
+                                <div class="hint">请输入中文释义</div>
+                            </div>
+                            <div class="memory-actions">
+                                <input type="text" id="user-answer" class="memory-input" placeholder="输入中文释义...">
+                                <div id="feedback-container"></div>
+                                <div class="memory-buttons">
+                                    <button class="btn btn-secondary" id="skip-btn" onclick="skipWord()">跳过</button>
+                                    <button class="btn btn-primary" id="submit-btn" onclick="submitAnswer()">提交</button>
+                                    <button class="btn btn-primary hidden" id="next-btn" onclick="nextWord()">下一个</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-container"></div>
+
+    <script>
+        let data = {
+            wordbooks: [
+                { id: 'error-book', name: '错题本', words: [] }
+            ]
+        };
+
+        let currentWordbookId = null;
+        let currentMemoryWords = [];
+        let currentMemoryIndex = 0;
+
+        function init() {
+            loadData();
+            renderWordbookList();
+            renderMemoryWordbookList();
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('wordMasterData');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('wordMasterData', JSON.stringify(data));
+        }
+
+        function switchView(view) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.view === view) {
+                    item.classList.add('active');
+                }
+            });
+
+            document.getElementById('wordbooks-view').classList.add('hidden');
+            document.getElementById('wordbook-detail-view').classList.add('hidden');
+            document.getElementById('memory-view').classList.add('hidden');
+
+            if (view === 'wordbooks') {
+                document.getElementById('wordbooks-view').classList.remove('hidden');
+                document.getElementById('page-title').textContent = '单词本管理';
+                renderWordbookList();
+            } else if (view === 'memory') {
+                document.getElementById('memory-view').classList.remove('hidden');
+                document.getElementById('page-title').textContent = '单词记忆';
+                renderMemoryWordbookList();
+            }
+        }
+
+        function createWordbook() {
+            const input = document.getElementById('new-wordbook-name');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const wordbook = {
+                id: Date.now().toString(),
+                name: name,
+                words: []
+            };
+            data.wordbooks.push(wordbook);
+            saveData();
+            input.value = '';
+            renderWordbookList();
+            renderMemoryWordbookList();
+        }
+
+        function renderWordbookList() {
+            const container = document.getElementById('wordbook-list');
+            if (data.wordbooks.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">还没有单词本，创建一个吧！</div></div>';
+                return;
+            }
+
+            container.innerHTML = data.wordbooks.map(wb => `
+                <div class="wordbook-item">
+                    <div class="wordbook-info" onclick="openWordbook('${wb.id}')" style="cursor: pointer;">
+                        <div class="wordbook-name">${escapeHtml(wb.name)}</div>
+                        <div class="wordbook-count">${wb.words.length} 个单词</div>
+                    </div>
+                    <div class="wordbook-actions">
+                        ${wb.id !== 'error-book' ? `<button class="btn btn-secondary" onclick="showEditWordbookModal('${wb.id}')">编辑</button>` : ''}
+                        ${wb.id !== 'error-book' ? `<button class="btn btn-danger" onclick="deleteWordbook('${wb.id}')">删除</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openWordbook(id) {
+            currentWordbookId = id;
+            const wordbook = data.wordbooks.find(wb => wb.id === id);
+            if (!wordbook) return;
+
+            document.getElementById('wordbooks-view').classList.add('hidden');
+            document.getElementById('wordbook-detail-view').classList.remove('hidden');
+            document.getElementById('page-title').textContent = wordbook.name;
+            document.getElementById('current-wordbook-title').textContent = wordbook.name;
+            renderWordList();
+        }
+
+        function backToWordbooks() {
+            currentWordbookId = null;
+            switchView('wordbooks');
+        }
+
+        function renderWordList() {
+            const wordbook = data.wordbooks.find(wb => wb.id === currentWordbookId);
+            if (!wordbook) return;
+
+            const container = document.getElementById('word-list');
+            if (wordbook.words.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-text">还没有单词，添加一些吧！</div></div>';
+                return;
+            }
+
+            container.innerHTML = wordbook.words.map((word, index) => `
+                <div class="word-item">
+                    <div>
+                        <div class="word-english">${escapeHtml(word.english)}</div>
+                        <div class="word-chinese">${escapeHtml(word.chinese)}</div>
+                    </div>
+                    <div class="wordbook-actions">
+                        <button class="btn btn-secondary" onclick="showEditWordModal(${index})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteWord(${index})">删除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showAddWordModal() {
+            const modal = `
+                <div class="modal-overlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <div class="modal-title">添加单词</div>
+                            <button class="modal-close" onclick="closeModal()">×</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label class="form-label">英文单词</label>
+                                <input type="text" id="add-english" class="form-input" placeholder="输入英文单词">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">中文释义</label>
+                                <input type="text" id="add-chinese" class="form-input" placeholder="输入中文释义">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                            <button class="btn btn-primary" onclick="addWord()">添加</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-container').innerHTML = modal;
+        }
+
+        function addWord() {
+            const english = document.getElementById('add-english').value.trim();
+            const chinese = document.getElementById('add-chinese').value.trim();
+            if (!english || !chinese) return;
+
+            const wordbook = data.wordbooks.find(wb => wb.id === currentWordbookId);
+            if (!wordbook) return;
+
+            wordbook.words.push({ english, chinese });
+            saveData();
+            closeModal();
+            renderWordList();
+            renderWordbookList();
+            renderMemoryWordbookList();
+        }
+
+        function showEditWordModal(index) {
+            const wordbook = data.wordbooks.find(wb => wb.id === currentWordbookId);
+            if (!wordbook) return;
+            const word = wordbook.words[index];
+
+            const modal = `
+                <div class="modal-overlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <div class="modal-title">编辑单词</div>
+                            <button class="modal-close" onclick="closeModal()">×</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label class="form-label">英文单词</label>
+                                <input type="text" id="edit-english" class="form-input" value="${escapeHtml(word.english)}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">中文释义</label>
+                                <input type="text" id="edit-chinese" class="form-input" value="${escapeHtml(word.chinese)}">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                            <button class="btn btn-primary" onclick="editWord(${index})">保存</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-container').innerHTML = modal;
+        }
+
+        function editWord(index) {
+            const english = document.getElementById('edit-english').value.trim();
+            const chinese = document.getElementById('edit-chinese').value.trim();
+            if (!english || !chinese) return;
+
+            const wordbook = data.wordbooks.find(wb => wb.id === currentWordbookId);
+            if (!wordbook) return;
+
+            wordbook.words[index] = { english, chinese };
+            saveData();
+            closeModal();
+            renderWordList();
+        }
+
+        function deleteWord(index) {
+            const wordbook = data.wordbooks.find(wb => wb.id === currentWordbookId);
+            if (!wordbook) return;
+
+            wordbook.words.splice(index, 1);
+            saveData();
+            renderWordList();
+            renderWordbookList();
+            renderMemoryWordbookList();
+        }
+
+        function showEditWordbookModal(id) {
+            const wordbook = data.wordbooks.find(wb => wb.id === id);
+            if (!wordbook) return;
+
+            const modal = `
+                <div class="modal-overlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <div class="modal-title">编辑单词本</div>
+                            <button class="modal-close" onclick="closeModal()">×</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label class="form-label">单词本名称</label>
+                                <input type="text" id="edit-wordbook-name" class="form-input" value="${escapeHtml(wordbook.name)}">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                            <button class="btn btn-primary" onclick="editWordbook('${id}')">保存</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-container').innerHTML = modal;
+        }
+
+        function editWordbook(id) {
+            const name = document.getElementById('edit-wordbook-name').value.trim();
+            if (!name) return;
+
+            const wordbook = data.wordbooks.find(wb => wb.id === id);
+            if (!wordbook) return;
+
+            wordbook.name = name;
+            saveData();
+            closeModal();
+            renderWordbookList();
+            renderMemoryWordbookList();
+        }
+
+        function deleteWordbook(id) {
+            if (!confirm('确定要删除这个单词本吗？')) return;
+
+            data.wordbooks = data.wordbooks.filter(wb => wb.id !== id);
+            saveData();
+            renderWordbookList();
+            renderMemoryWordbookList();
+        }
+
+        function showImportModal() {
+            const modal = `
+                <div class="modal-overlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <div class="modal-title">批量导入</div>
+                            <button class="modal-close" onclick="closeModal()">×</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label class="form-label">选择TXT文件</label>
+                                <div class="file-upload" onclick="document.getElementById('file-input').click()">
+                                    <div style="font-size: 48px; margin-bottom: 12px;">📁</div>
+                                    <div>点击选择文件或拖拽到此处</div>
+                                    <div style="font-size: 12px; color: #949ba4; margin-top: 8px;">格式：每行一个单词，英文和中文用冒号分隔</div>
+                                </div>
+                                <input type="file" id="file-input" accept=".txt" style="display: none;" onchange="handleFileImport(event)">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-container').innerHTML = modal;
+        }
+
+        function handleFileImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const lines = content.split('\n');
+                const wordbook = data.wordbooks.find(wb => wb.id === currentWordbookId);
+                if (!wordbook) return;
+
+                let count = 0;
+                lines.forEach(line => {
+                    line = line.trim();
+                    if (!line) return;
+
+                    const parts = line.split(/:\s*/);
+                    if (parts.length >= 2) {
+                        const english = parts[0].trim();
+                        const chinese = parts.slice(1).join(':').trim();
+                        if (english && chinese) {
+                            wordbook.words.push({ english, chinese });
+                            count++;
+                        }
+                    }
+                });
+
+                saveData();
+                closeModal();
+                renderWordList();
+                renderWordbookList();
+                renderMemoryWordbookList();
+                alert(`成功导入 ${count} 个单词！`);
+            };
+            reader.readAsText(file);
+        }
+
+        function closeModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('modal-container').innerHTML = '';
+        }
+
+        function renderMemoryWordbookList() {
+            const container = document.getElementById('memory-wordbook-list');
+            const availableWordbooks = data.wordbooks.filter(wb => wb.words.length > 0);
+
+            if (availableWordbooks.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">还没有可用的单词本，先去添加一些单词吧！</div></div>';
+                return;
+            }
+
+            container.innerHTML = availableWordbooks.map(wb => `
+                <div class="wordbook-card" onclick="startMemory('${wb.id}')">
+                    <div class="name">${escapeHtml(wb.name)}</div>
+                    <div class="count">${wb.words.length} 个单词</div>
+                </div>
+            `).join('');
+        }
+
+        function startMemory(wordbookId) {
+            const wordbook = data.wordbooks.find(wb => wb.id === wordbookId);
+            if (!wordbook || wordbook.words.length === 0) return;
+
+            currentMemoryWords = [...wordbook.words].sort(() => Math.random() - 0.5);
+            currentMemoryIndex = 0;
+
+            document.getElementById('memory-selector').classList.add('hidden');
+            document.getElementById('memory-game').classList.remove('hidden');
+            document.getElementById('page-title').textContent = `${wordbook.name} - 记忆中`;
+
+            renderProgressBar();
+            showCurrentWord();
+        }
+
+        function renderProgressBar() {
+            const container = document.getElementById('progress-bar');
+            container.innerHTML = currentMemoryWords.map((_, i) => {
+                let className = 'progress-dot';
+                if (i < currentMemoryIndex) className += ' completed';
+                if (i === currentMemoryIndex) className += ' current';
+                return `<div class="${className}"></div>`;
+            }).join('');
+        }
+
+        function showCurrentWord() {
+            if (currentMemoryIndex >= currentMemoryWords.length) {
+                finishMemory();
+                return;
+            }
+
+            const word = currentMemoryWords[currentMemoryIndex];
+            const englishElement = document.getElementById('current-english');
+            englishElement.textContent = word.english;
+            document.getElementById('user-answer').value = '';
+            document.getElementById('feedback-container').innerHTML = '';
+            document.getElementById('skip-btn').classList.remove('hidden');
+            document.getElementById('submit-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('user-answer').focus();
+            renderProgressBar();
+            
+            // 动态调整字体大小
+            adjustFontSize(englishElement);
+        }
+
+        function adjustFontSize(element) {
+            const text = element.textContent;
+            const words = text.split(/\s+/).filter(word => word.length > 0);
+            const wordCount = words.length;
+            let fontSize = 72;
+            
+            if (wordCount > 3) {
+                fontSize = 48;
+            } else if (wordCount > 2) {
+                fontSize = 60;
+            } else if (wordCount > 1) {
+                fontSize = 64;
+            } else {
+                // 单个单词时根据长度调整
+                const singleWordLength = text.length;
+                if (singleWordLength > 15) {
+                    fontSize = 48;
+                } else if (singleWordLength > 10) {
+                    fontSize = 60;
+                } else if (singleWordLength > 8) {
+                    fontSize = 64;
+                }
+            }
+            
+            element.style.fontSize = fontSize + 'px';
+        }
+
+        function submitAnswer() {
+            const userAnswer = document.getElementById('user-answer').value.trim();
+            const word = currentMemoryWords[currentMemoryIndex];
+            const feedbackContainer = document.getElementById('feedback-container');
+
+            if (!userAnswer) {
+                skipWord();
+                return;
+            }
+
+            if (userAnswer === word.chinese) {
+                feedbackContainer.innerHTML = `
+                    <div class="feedback correct">
+                        ✅ 回答正确！
+                    </div>
+                `;
+            } else {
+                addToErrorBook(word);
+                feedbackContainer.innerHTML = `
+                    <div class="feedback incorrect">
+                        ❌ 回答错误
+                        <div class="correct-answer">正确答案：${escapeHtml(word.chinese)}</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('skip-btn').classList.add('hidden');
+            document.getElementById('submit-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function skipWord() {
+            nextWord();
+        }
+
+        function addToErrorBook(word) {
+            const errorBook = data.wordbooks.find(wb => wb.id === 'error-book');
+            if (!errorBook) return;
+
+            const exists = errorBook.words.some(w => w.english === word.english && w.chinese === word.chinese);
+            if (!exists) {
+                errorBook.words.push({ ...word });
+                saveData();
+                renderWordbookList();
+                renderMemoryWordbookList();
+            }
+        }
+
+        function nextWord() {
+            currentMemoryIndex++;
+            showCurrentWord();
+        }
+
+        function finishMemory() {
+            document.getElementById('memory-game').innerHTML = `
+                <div class="memory-container">
+                    <div class="word-card" style="text-align: center;">
+                        <div style="font-size: 64px; margin-bottom: 16px;">🎉</div>
+                        <div style="font-size: 24px; color: #f2f3f5; margin-bottom: 8px;">恭喜完成！</div>
+                        <div style="color: #949ba4;">你已经复习完所有单词</div>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-secondary" style="flex: 1;" onclick="backToMemorySelector()">返回选择</button>
+                        <button class="btn btn-primary" style="flex: 1;" onclick="location.reload()">再来一次</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function backToMemorySelector() {
+            document.getElementById('memory-selector').classList.remove('hidden');
+            document.getElementById('memory-game').classList.add('hidden');
+            document.getElementById('page-title').textContent = '单词记忆';
+            renderMemoryWordbookList();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const submitBtn = document.getElementById('submit-btn');
+                const nextBtn = document.getElementById('next-btn');
+                if (!submitBtn.classList.contains('hidden')) {
+                    submitAnswer();
+                } else if (!nextBtn.classList.contains('hidden')) {
+                    nextWord();
+                }
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
